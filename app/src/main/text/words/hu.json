@@ -1126,7 +1126,7 @@
 "The copy is not the same": "A másolat nem egyezik",
 "Name and art": "Név és képek",
 "Tools": "Eszközök",
-"The first start takes a few minutes": "Az első indítás néhány percig tart"
+"The first start takes a few minutes": "Az első indítás néhány percig tart",
 "Amphora Engine": "Amphora Engine",
 "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, verifies its SHA-256, and extracts it into DirectGames private storage.": "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, verifies its SHA-256, and extracts it into DirectGames private storage.",
 "Runtime installed": "Runtime installed",
