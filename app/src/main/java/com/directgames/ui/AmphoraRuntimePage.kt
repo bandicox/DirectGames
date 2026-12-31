@@ -77,7 +77,6 @@ internal fun AmphoraRuntimePage(activity: MainActivity, games: List<GameEntry>) 
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(Words.of("Amphora Engine"), style = MaterialTheme.typography.headlineMedium)
-        Text(Words.of("Runtime installed"), style = MaterialTheme.typography.bodyMedium)
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -197,9 +196,8 @@ internal fun AmphoraRuntimePage(activity: MainActivity, games: List<GameEntry>) 
                                     feedback = Words.of("Starting the game directly")
                                     try {
                                         val (optionEnv, args) = Runner.startOptions(entry.arguments)
-                                        val env = Runner.variables(Settings.variables) +
-                                            Runner.variables(entry.variables) + optionEnv
-                                        val added = sdk.library.add(File(entry.exe), title = entry.name)
+                                        val env = Runner.variables(Settings.variables, entry.variables) + optionEnv
+                                        val added = sdk.library.add(File(entry.exe), detectedAppId = entry.steam?.toLong(), title = entry.title ?: entry.name)
                                         val sdkGame = when (added) {
                                             is AddResult.Added -> added.game
                                             is AddResult.AlreadyAdded -> added.game
