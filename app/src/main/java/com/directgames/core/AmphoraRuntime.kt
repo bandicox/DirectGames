@@ -41,7 +41,8 @@ object AmphoraRuntime {
         val name = activeFile.takeIf { it.isFile }?.readText()?.trim().orEmpty()
         require(validName(name)) { "No active Amphora runtime" }
         val archive = File(archives, "$name.tar.xz")
-        inspect(File(runtimes, name), name).copy(archive = archive, sha256 = if (archive.isFile) sha256(archive) else "")
+        val hashFile = File(archives, "$name.tar.xz.sha256")
+        inspect(File(runtimes, name), name).copy(archive = archive, sha256 = hashFile.takeIf { it.isFile }?.readText()?.trim().orEmpty())
     }.getOrNull()
 
     /**
@@ -85,6 +86,7 @@ object AmphoraRuntime {
         } else {
             progress(0.28f, "Verified cached archive")
         }
+        File(archives, "$name.tar.xz.sha256").writeText(expectedHash)
 
         val existing = runCatching { inspect(File(runtimes, name), name) }.getOrNull()
         if (existing != null) {
@@ -125,6 +127,7 @@ object AmphoraRuntime {
         val installed = installed()
         if (installed != null) Wipe.folder(installed.directory)
         installed?.archive?.delete()
+        installed?.let { File(archives, "${it.name}.tar.xz.sha256").delete() }
         activeFile.delete()
     }
 
