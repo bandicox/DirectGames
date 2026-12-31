@@ -45,7 +45,9 @@ jobs:
         run: |
           yes | sdkmanager --licenses >/dev/null
           sdkmanager "platforms;android-37.0" "ndk;29.0.14206865"
-      - uses: ./amphora/.github/actions/setup-rust
+      - name: Install Amphora Rust toolchain
+        working-directory: amphora/core
+        run: rustup toolchain install
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
