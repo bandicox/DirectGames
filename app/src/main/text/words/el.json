@@ -1126,7 +1126,7 @@
 "The copy is not the same": "Το αντίγραφο δεν είναι ίδιο",
 "Name and art": "Όνομα και εικόνες",
 "Tools": "Εργαλεία",
-"The first start takes a few minutes": "Η πρώτη εκκίνηση διαρκεί μερικά λεπτά"
+"The first start takes a few minutes": "Η πρώτη εκκίνηση διαρκεί μερικά λεπτά",
 "Amphora Engine": "Amphora Engine",
 "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, verifies its SHA-256, and extracts it into DirectGames private storage.": "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, verifies its SHA-256, and extracts it into DirectGames private storage.",
 "Runtime installed": "Runtime installed",
