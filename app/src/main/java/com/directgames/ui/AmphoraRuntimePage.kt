@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.directgames.MainActivity
 import com.directgames.core.AmphoraRuntime
+import com.directgames.core.Words
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -37,17 +38,19 @@ internal fun AmphoraRuntimePage(activity: MainActivity) {
     var installed by remember { mutableStateOf(AmphoraRuntime.installed()) }
     var busy by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0f) }
-    var status by remember { mutableStateOf("Runtime belum dipasang") }
+    var status by remember { mutableStateOf(Words.of("Not installed")) }
     var problem by remember { mutableStateOf<String?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("Amphora Engine", style = MaterialTheme.typography.headlineMedium)
+        Text(Words.of("Amphora Engine"), style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Runtime Windows ARM64 terpadu dari Amphora. Paket diunduh sebagai arsip .tar.xz, " +
-                "diverifikasi dengan SHA-256, lalu diekstrak ke penyimpanan privat DirectGames.",
+            Words.of(
+                "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, " +
+                    "verifies its SHA-256, and extracts it into DirectGames private storage."
+            ),
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -57,17 +60,29 @@ internal fun AmphoraRuntimePage(activity: MainActivity) {
             color = MaterialTheme.colorScheme.surfaceVariant,
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(if (installed == null) "Belum terpasang" else "Runtime terpasang", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    Words.of(if (installed == null) "Not installed" else "Runtime installed"),
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 installed?.let {
                     Text(it.name, style = MaterialTheme.typography.bodySmall)
-                    Text("Wine ${it.wineVersion} · Android API minimum ${it.minSdk}", style = MaterialTheme.typography.bodyMedium)
-                    Text("Arsip tersimpan: ${it.archive.length() / (1024 * 1024)} MiB", style = MaterialTheme.typography.bodySmall)
-                    Text("SHA-256: ${it.sha256}", style = MaterialTheme.typography.bodySmall)
-                } ?: Text("Unduh runtime resmi dari recipe Amphora saat tombol instalasi ditekan.", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        Words.of("Wine {} · minimum Android API {}", it.wineVersion, it.minSdk.toString()),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        Words.of("Archive retained: {} MiB", (it.archive.length() / (1024 * 1024)).toString()),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(Words.of("SHA-256: {} ", it.sha256).trim(), style = MaterialTheme.typography.bodySmall)
+                } ?: Text(
+                    Words.of("The official Amphora runtime recipe is checked when installation starts."),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
 
-        Text(status, style = MaterialTheme.typography.bodyMedium)
+        Text(Words.of(status), style = MaterialTheme.typography.bodyMedium)
         if (busy) {
             LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
             Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
@@ -79,29 +94,31 @@ internal fun AmphoraRuntimePage(activity: MainActivity) {
                     busy = true
                     progress = 0f
                     problem = null
-                    status = "Menyiapkan instalasi"
+                    status = Words.of("Preparing installation")
                     scope.launch {
                         try {
                             val result = withContext(Dispatchers.IO) {
                                 AmphoraRuntime.installLatest { value, message ->
                                     activity.runOnUiThread {
                                         progress = value
-                                        status = message
+                                        status = Words.of(message)
                                     }
                                 }
                             }
                             installed = result
                             progress = 1f
-                            status = "Runtime Amphora siap tersimpan"
+                            status = Words.of("Amphora runtime is ready")
                         } catch (e: Exception) {
-                            problem = e.message ?: "Instalasi Amphora gagal"
-                            status = "Instalasi gagal"
+                            problem = e.message ?: Words.of("Amphora installation failed")
+                            status = Words.of("Installation failed")
                         } finally {
                             busy = false
                         }
                     }
                 },
-            ) { Text(if (installed == null) "Unduh & pasang" else "Periksa / perbarui") }
+            ) {
+                Text(Words.of(if (installed == null) "Download & install" else "Check / update"))
+            }
 
             OutlinedButton(
                 enabled = !busy && installed != null,
@@ -113,30 +130,36 @@ internal fun AmphoraRuntimePage(activity: MainActivity) {
                             withContext(Dispatchers.IO) { AmphoraRuntime.remove() }
                             installed = null
                             progress = 0f
-                            status = "Runtime Amphora dihapus"
+                            status = Words.of("Amphora runtime removed")
                         } catch (e: Exception) {
-                            problem = e.message ?: "Gagal menghapus runtime"
+                            problem = e.message ?: Words.of("Could not remove Amphora runtime")
                         } finally {
                             busy = false
                         }
                     }
                 },
-            ) { Text("Hapus") }
+            ) {
+                Text(Words.of("Remove"))
+            }
         }
-        problem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        problem?.let { Text(Words.of(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
         Spacer(Modifier.height(4.dp))
-        Text("Batas integrasi saat ini", style = MaterialTheme.typography.titleMedium)
+        Text(Words.of("Integration boundary"), style = MaterialTheme.typography.titleMedium)
         Text(
-            "Runtime disimpan terpisah dari komponen Wine/Proton DirectGames. Peluncuran game melalui " +
-                "Amphora belum diaktifkan: itu membutuhkan host SDK Amphora (SessionService dan SurfaceHost), " +
-                "bukan hanya mengganti path wine. Karena itu runtime ini tidak akan otomatis dipilih oleh game " +
-                "dan tidak mengubah instalasi Proton atau prefix yang sudah ada.",
+            Words.of(
+                "The Amphora runtime is stored separately from DirectGames Wine/Proton components. " +
+                    "Launching games through Amphora is not enabled yet: that requires the Amphora SDK host " +
+                    "(SessionService and SurfaceHost), not just changing the Wine path. The runtime therefore " +
+                    "will not be selected automatically and will not alter existing Proton installations or prefixes."
+            ),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-            "Catatan perangkat: Amphora menargetkan Android ARM64. Jalur Vulkan Wrapper tersedia untuk GPU non-Adreno, " +
-                "tetapi performa dan stabilitas khusus Helio G100 / Mali-G57 tetap perlu diuji langsung.",
+            Words.of(
+                "Device note: Amphora targets Android ARM64. Its Vulkan Wrapper supports non-Adreno GPU paths, " +
+                    "but performance and stability on Helio G100 / Mali-G57 still need on-device testing."
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
