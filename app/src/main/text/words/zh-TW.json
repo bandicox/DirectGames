@@ -1126,7 +1126,7 @@
 "The copy is not the same": "副本不一致",
 "Name and art": "名稱和圖像",
 "Tools": "工具",
-"The first start takes a few minutes": "首次啟動需要幾分鐘"
+"The first start takes a few minutes": "首次啟動需要幾分鐘",
 "Amphora Engine": "Amphora Engine",
 "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, verifies its SHA-256, and extracts it into DirectGames private storage.": "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, verifies its SHA-256, and extracts it into DirectGames private storage.",
 "Runtime installed": "Runtime installed",
