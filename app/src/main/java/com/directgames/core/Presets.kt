@@ -64,7 +64,17 @@ object Presets {
     fun usual(e: Engine) = all(e).first { it.id == when (e) { Engine.FEX -> "PERFORMANCE_TSO"; Engine.BOX64 -> "EXTREME"; Engine.CROSS86 -> "default" } }
 
     /** The game's own choice, then the general one, then ours. */
-    fun of(e: Engine, game: GameEntry?) = pick(e, game?.presets?.get(e), Settings.preset(e))
+    fun of(e: Engine, game: GameEntry?): Preset {
+        // Storm Revolution repeatedly faults in 32-bit WOW64 code with FEX Performance (TSO).
+        // Use FEX's conservative preset for this executable: no multi-block translation and
+        // all TSO helper paths enabled. Box64EC's separate 64-bit preset remains unchanged.
+        val stormRevolution = game != null && (
+            File(game.exe).name.equals("NSUNSR.exe", ignoreCase = true) ||
+                Fixes.plain(game.title ?: game.name) == "narutoshippudenultimateninjastormrevolution"
+            )
+        if (e == Engine.FEX && stormRevolution) return all(Engine.FEX).first { it.id == "STABILITY" }
+        return pick(e, game?.presets?.get(e), Settings.preset(e))
+    }
     internal fun pick(e: Engine, own: String?, general: String?) = (OwnPresets.of(e) + all(e)).let { l -> l.firstOrNull { it.id == own } ?: l.firstOrNull { it.id == general } } ?: usual(e)
 
     /** Whether Box64 runs the game's 32-bit programs; otherwise what runs the 64-bit ones does. */
