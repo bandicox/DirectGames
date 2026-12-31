@@ -20,6 +20,7 @@ object AmphoraRuntime {
     private const val RECIPE_URL =
         "https://raw.githubusercontent.com/bandicox/amphora/main/sdk/src/main/assets/amphora/recipe.json"
     private const val MAX_ARCHIVE_BYTES = 512L * 1024 * 1024
+    private const val MAX_UNPACKED_BYTES = 4L * 1024 * 1024 * 1024
     private const val EXTRA_SPACE_BYTES = 96L * 1024 * 1024
 
     data class Installed(
@@ -49,7 +50,7 @@ object AmphoraRuntime {
      * Fetch the pinned recipe, download its immutable archive, verify SHA-256, then unpack
      * it with DirectGames' traversal-safe tar.xz reader. The compressed archive is retained.
      */
-    fun installLatest(progress: (Float, String) -> Unit = {}): Installed {
+    fun installLatest(progress: (Float, String) -> Unit = { _, _ -> }): Installed {
         require(Build.VERSION.SDK_INT >= 31) { "Amphora requires Android 12 (API 31) or newer" }
         require(Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }) { "Amphora requires arm64-v8a" }
 
@@ -70,7 +71,7 @@ object AmphoraRuntime {
         val archiveBytes = artifact.optLong("size")
         val unpackedBytes = artifact.optLong("bytes")
         require(archiveBytes in 1..MAX_ARCHIVE_BYTES) { "Runtime archive size is outside the allowed range" }
-        require(unpackedBytes > 0) { "Recipe has no unpacked size" }
+        require(unpackedBytes in 1..MAX_UNPACKED_BYTES) { "Runtime extracted size is outside the allowed range" }
         val available = StatFs(Paths.files.absolutePath).availableBytes
         require(available >= archiveBytes + unpackedBytes + EXTRA_SPACE_BYTES) {
             "Not enough free storage: Amphora needs about ${formatBytes(archiveBytes + unpackedBytes + EXTRA_SPACE_BYTES)} free"
@@ -97,7 +98,7 @@ object AmphoraRuntime {
 
         val staging = File(runtimes, ".staging-$name")
         Wipe.folder(staging)
-        try {
+        return try {
             progress(0.30f, "Extracting runtime")
             archive.inputStream().buffered().use { input ->
                 Archive.unpack(input, staging) { read ->
