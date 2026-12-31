@@ -112,6 +112,59 @@ class Runner private constructor(private val process: Process, private val env: 
         }
     }
 
+    /**
+     * A bounded snapshot for diagnosing long-running games. RSS is per process; summing it can count
+     * shared pages more than once, so it is reported as an approximate aggregate rather than physical
+     * memory consumption.
+     */
+    fun runtimeSnapshot(): String {
+        fun field(lines: List<String>, name: String) =
+            lines.firstOrNull { it.startsWith("$name:") }?.substringAfter(':')?.trim() ?: "?"
+        fun kb(lines: List<String>, name: String) =
+            field(lines, name).substringBefore(' ').toLongOrNull() ?: 0L
+
+        val prefix = env.getValue("WINEPREFIX")
+        val pids = processes(prefix)
+        val rows = pids.mapNotNull { pid ->
+            runCatching {
+                val status = File("/proc/$pid/status").readLines()
+                val command = File("/proc/$pid/cmdline").readText()
+                    .substringBefore('\u0000').replace('\\', '/').substringAfterLast('/').ifEmpty { "pid-$pid" }
+                val rss = kb(status, "VmRSS")
+                val hwm = field(status, "VmHWM")
+                val swap = field(status, "VmSwap")
+                val threadCount = field(status, "Threads")
+                val state = field(status, "State").substringBefore(' ')
+                val oom = runCatching { File("/proc/$pid/oom_score").readText().trim() }.getOrDefault("?")
+                Triple(rss, pid, "$pid $command | state=$state | RSS=\${field(status, "VmRSS")} | HWM=$hwm | swap=$swap | threads=$threadCount | oom_score=$oom")
+            }.getOrNull()
+        }.sortedByDescending { it.first }
+        val self = runCatching { File("/proc/\${android.os.Process.myPid()}/status").readLines() }.getOrDefault(emptyList())
+        val mem = runCatching {
+            File("/proc/meminfo").readLines().filter {
+                it.substringBefore(':') in setOf("MemTotal", "MemFree", "MemAvailable", "Cached", "SwapTotal", "SwapFree")
+            }
+        }.getOrDefault(emptyList())
+        val starter = if (process.isAlive) "alive" else
+            "exited (\${runCatching { process.exitValue() }.getOrNull() ?: "unknown"})"
+
+        return buildString {
+            append("Starter process: ").append(starter).append('\n')
+            append("Wine-prefix processes: ").append(pids.size).append('\n')
+            append("Wine-prefix RSS aggregate: ").append(rows.sumOf { it.first }).append(" kB (approx.; shared pages may be counted more than once)\n")
+            append("DirectGames app PID: ").append(android.os.Process.myPid())
+                .append(" | RSS=").append(field(self, "VmRSS"))
+                .append(" | HWM=").append(field(self, "VmHWM"))
+                .append(" | swap=").append(field(self, "VmSwap")).append('\n')
+            append("System memory:\n")
+            if (mem.isEmpty()) append("  unavailable\n")
+            else mem.forEach { append("  ").append(it.trim()).append('\n') }
+            append("Largest Wine-prefix processes by RSS (maximum 32):\n")
+            if (rows.isEmpty()) append("  none visible\n")
+            else rows.take(32).forEach { append("  ").append(it.third).append('\n') }
+        }
+    }
+
     /** What a thread waits in: a game that stands still for ever says so here. */
     private fun waits(pid: Int, thread: String): String = runCatching {
         val f = File("/proc/$pid/task/$thread/syscall").readText().trim().split(' ')
