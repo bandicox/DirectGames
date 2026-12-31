@@ -74,7 +74,7 @@ internal fun AmphoraRuntimePage(activity: MainActivity) {
                         Words.of("Archive retained: {} MiB", (it.archive.length() / (1024 * 1024)).toString()),
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    Text(Words.of("SHA-256: {} ", it.sha256).trim(), style = MaterialTheme.typography.bodySmall)
+                    Text(Words.of("SHA-256: {}", it.sha256), style = MaterialTheme.typography.bodySmall)
                 } ?: Text(
                     Words.of("The official Amphora runtime recipe is checked when installation starts."),
                     style = MaterialTheme.typography.bodySmall,
