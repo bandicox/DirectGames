@@ -314,7 +314,7 @@ class GameActivity : PlayScreen() {
                 runCatching {
                     // Bound the diagnostic file so an unusually long session cannot grow logs forever.
                     if (file.length() < 512 * 1024L) {
-                        file.appendText("== +\${(now - runtimeStartedAt) / 1000L} s\n")
+                        file.appendText("== +${(now - runtimeStartedAt) / 1000L} s\n")
                         file.appendText(r.runtimeSnapshot() + "\n")
                     }
                 }.onFailure { android.util.Log.w("DirectGames", "runtime diagnostics", it) }
