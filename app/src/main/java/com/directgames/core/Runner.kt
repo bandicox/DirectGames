@@ -136,17 +136,17 @@ class Runner private constructor(private val process: Process, private val env: 
                 val threadCount = field(status, "Threads")
                 val state = field(status, "State").substringBefore(' ')
                 val oom = runCatching { File("/proc/$pid/oom_score").readText().trim() }.getOrDefault("?")
-                Triple(rss, pid, "$pid $command | state=$state | RSS=\${field(status, "VmRSS")} | HWM=$hwm | swap=$swap | threads=$threadCount | oom_score=$oom")
+                Triple(rss, pid, "$pid $command | state=$state | RSS=${field(status, "VmRSS")} | HWM=$hwm | swap=$swap | threads=$threadCount | oom_score=$oom")
             }.getOrNull()
         }.sortedByDescending { it.first }
-        val self = runCatching { File("/proc/\${android.os.Process.myPid()}/status").readLines() }.getOrDefault(emptyList())
+        val self = runCatching { File("/proc/${android.os.Process.myPid()}/status").readLines() }.getOrDefault(emptyList())
         val mem = runCatching {
             File("/proc/meminfo").readLines().filter {
                 it.substringBefore(':') in setOf("MemTotal", "MemFree", "MemAvailable", "Cached", "SwapTotal", "SwapFree")
             }
         }.getOrDefault(emptyList())
         val starter = if (process.isAlive) "alive" else
-            "exited (\${runCatching { process.exitValue() }.getOrNull() ?: "unknown"})"
+            "exited (${runCatching { process.exitValue() }.getOrNull() ?: "unknown"})"
 
         return buildString {
             append("Starter process: ").append(starter).append('\n')
