@@ -1126,7 +1126,7 @@
 "The copy is not the same": "복사본이 일치하지 않습니다",
 "Name and art": "이름과 아트",
 "Tools": "도구",
-"The first start takes a few minutes": "처음 시작할 때는 몇 분 정도 걸립니다"
+"The first start takes a few minutes": "처음 시작할 때는 몇 분 정도 걸립니다",
 "Amphora Engine": "Amphora Engine",
 "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, verifies its SHA-256, and extracts it into DirectGames private storage.": "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, verifies its SHA-256, and extracts it into DirectGames private storage.",
 "Runtime installed": "Runtime installed",
