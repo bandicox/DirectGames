@@ -40,7 +40,8 @@ object AmphoraRuntime {
     fun installed(): Installed? = runCatching {
         val name = activeFile.takeIf { it.isFile }?.readText()?.trim().orEmpty()
         require(validName(name)) { "No active Amphora runtime" }
-        inspect(File(runtimes, name), name).copy(archive = File(archives, "$name.tar.xz"))
+        val archive = File(archives, "$name.tar.xz")
+        inspect(File(runtimes, name), name).copy(archive = archive, sha256 = if (archive.isFile) sha256(archive) else "")
     }.getOrNull()
 
     /**
@@ -180,9 +181,15 @@ object AmphoraRuntime {
                 "Recipe is unexpectedly large"
             }
             connection.inputStream.use { input ->
-                val bytes = input.readNBytes(limit + 1)
-                require(bytes.size <= limit) { "Recipe is unexpectedly large" }
-                bytes.toString(Charsets.UTF_8)
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    require(output.size() + count <= limit) { "Recipe is unexpectedly large" }
+                    output.write(buffer, 0, count)
+                }
+                output.toString(Charsets.UTF_8.name())
             }
         } finally {
             connection.disconnect()
