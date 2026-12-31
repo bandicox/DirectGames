@@ -301,14 +301,35 @@ class GameActivity : PlayScreen() {
             var quiet = 0
             // Kept here: the count goes with the game's window.
             var frames = 0L
+            // A single before/after RAM reading cannot reveal a gradual rise. Keep a small time
+            // series in the normal game-log ZIP; it is scrubbed with the other diagnostics.
+            val runtimeLog = r.record.dir?.let { java.io.File(it, "runtime.txt") }
+            val runtimeStartedAt = android.os.SystemClock.elapsedRealtime()
+            var lastRuntimeSample = 0L
+            fun sampleRuntime(force: Boolean = false) {
+                val file = runtimeLog ?: return
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (!force && now - lastRuntimeSample < 15_000L) return
+                lastRuntimeSample = now
+                runCatching {
+                    // Bound the diagnostic file so an unusually long session cannot grow logs forever.
+                    if (file.length() < 512 * 1024L) {
+                        file.appendText("== +\${(now - runtimeStartedAt) / 1000L} s\n")
+                        file.appendText(r.runtimeSnapshot() + "\n")
+                    }
+                }.onFailure { android.util.Log.w("DirectGames", "runtime diagnostics", it) }
+            }
+            sampleRuntime(force = true)
             while (r.isAlive() && quiet < 5) {
                 Thread.sleep(1000)
+                sampleRuntime()
                 if (still) continue
                 val s = Screen.stats()
                 frames = maxOf(frames, s.frames)
                 val early = System.currentTimeMillis() - began < 8_000
                 quiet = if (early || s.windows || r.gameRuns()) 0 else quiet + 1
             }
+            sampleRuntime(force = true)
             val shown = frames > 0
             if (shown || ending) ui.post { closing() }
             val why = refused ?: lacks?.takeIf { missing(r) } ?: r.reason(java.io.File(entry.exe).parentFile)
