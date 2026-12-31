@@ -131,12 +131,13 @@ class Runner private constructor(private val process: Process, private val env: 
                 val command = File("/proc/$pid/cmdline").readText()
                     .substringBefore('\u0000').replace('\\', '/').substringAfterLast('/').ifEmpty { "pid-$pid" }
                 val rss = kb(status, "VmRSS")
+                val rssText = field(status, "VmRSS")
                 val hwm = field(status, "VmHWM")
                 val swap = field(status, "VmSwap")
                 val threadCount = field(status, "Threads")
                 val state = field(status, "State").substringBefore(' ')
                 val oom = runCatching { File("/proc/$pid/oom_score").readText().trim() }.getOrDefault("?")
-                Triple(rss, pid, "$pid $command | state=$state | RSS=${field(status, "VmRSS")} | HWM=$hwm | swap=$swap | threads=$threadCount | oom_score=$oom")
+                Triple(rss, pid, "$pid $command | state=$state | RSS=$rssText | HWM=$hwm | swap=$swap | threads=$threadCount | oom_score=$oom")
             }.getOrNull()
         }.sortedByDescending { it.first }
         val self = runCatching { File("/proc/${android.os.Process.myPid()}/status").readLines() }.getOrDefault(emptyList())
