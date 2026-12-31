@@ -27,11 +27,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  amphora-sdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: bandicox/amphora
+          ref: ff9a0f56644a805baac813af67733080a42a8c24
+          path: amphora
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: android-actions/setup-android@v3
+      - name: Install Amphora Android toolchain
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37" "ndk;29.0.14206865"
+      - uses: ./amphora/.github/actions/setup-rust
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - name: Publish Amphora SDK to Maven local
+        working-directory: amphora
+        run: gradle --no-daemon :ui:publishToMavenLocal :core:publishToMavenLocal :sdk:publishToMavenLocal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amphora-sdk-maven
+          path: ~/.m2/repository/build/amphora
+          if-no-files-found: error
+          retention-days: 1
+
   build:
+    needs: amphora-sdk
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: amphora-sdk-maven
+          path: ~/.m2/repository/build/amphora
 
       - name: Another version code
         if: inputs.version_code
@@ -166,6 +201,7 @@ jobs:
 
   # Beside each other and beside the app, so that a slow machine does not stop them all.
   tests:
+    needs: amphora-sdk
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -174,6 +210,10 @@ jobs:
         group: [MenuTest, HomeTest-wide, HomeTest-tall, rest]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: amphora-sdk-maven
+          path: ~/.m2/repository/build/amphora
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4

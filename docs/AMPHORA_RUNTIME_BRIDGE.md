@@ -1,29 +1,23 @@
 # Amphora runtime bridge
 
-DirectGames can download and stage the official Amphora Android ARM64 runtime without converting it into a WineDirect/Proton component.
+DirectGames embeds the public Amphora Android SDK as a separate Windows-game host. Amphora is not converted into a WineDirect/Proton component.
 
-## What this adds
+## Integration
 
-- A new **Amphora** page in the launcher.
-- Reads the runtime pin from the Amphora recipe in `bandicox/amphora`.
-- Downloads the immutable `.tar.xz` artifact only when requested.
-- Checks the expected archive size and SHA-256 before extraction.
-- Uses DirectGames' existing tar.xz extractor, including its path and symlink safety checks.
-- Validates the runtime manifest, target ABI, Android API floor, Wine loader/server, FEX modules and Vulkan Wrapper.
-- Keeps the compressed archive in `files/amphora/archives` and the extracted runtime in `files/amphora/runtimes`.
-- Leaves DirectGames' existing Wine/Proton components, prefixes and game configuration untouched.
+- CI builds the public Amphora SDK (build.amphora:amphora-sdk:0.3.0) from a pinned upstream source revision and publishes the SDK, UI and Rust-backed core AARs to a local Maven repository for DirectGames.
+- The Amphora Engine page installs and verifies the SDK-pinned Android ARM64 runtime through AmphoraSdk.runtime.
+- If an earlier DirectGames build downloaded the matching SHA-256-verified runtime archive, the page stages it in Amphora's supported sideload location. The SDK then performs its own verification and transactional installation.
+- Local Windows EXE games can be launched through AmphoraSdk.library and AmphoraSdk.sessions. The SDK owns the Wine process, the dedicated :wine process, game surface, session lifecycle and per-game prefixes.
+- Store-managed games, Android ports, macOS entries and non-EXE entries continue using their existing DirectGames launch routes.
 
-The recipe is intentionally resolved at install time, so the launcher follows the current immutable runtime name and checksum rather than shipping a stale archive in the APK.
+## Isolation and compatibility
 
-## Why it is not a selectable Wine component yet
+Amphora maintains its own game library, settings, Wine prefixes, session host and graphics path. It does not reuse DirectGames' existing prefixes, store sign-ins, WineDirect display/input controls or per-game WineDirect settings. The launch paths remain separate so selecting Amphora cannot corrupt or reinterpret an existing DirectGames prefix.
 
-Amphora is an Android runtime SDK, not a standalone Wine directory compatible with DirectGames' WineDirect display injection. Its host owns process/session startup and the game surface through Amphora SDK services. DirectGames currently starts Wine itself and expects its own WineDirect display bridge, environment variables and process monitoring.
+The Amphora :wine process is excluded from DirectGames' store and launcher initialization. The SDK manifest contributes its private SessionActivity, SessionService, session warmup and log provider.
 
-Consequently this change **only installs and stages** Amphora in an isolated directory. It does not route games through Amphora, and it does not advertise Amphora as a Proton option. Doing that safely requires a second integration: embed the Amphora SDK/host contract, connect its session lifecycle to DirectGames' library and game UI, and validate its Vulkan Wrapper and presentation path on target Mali hardware.
+## Build and device validation
 
-## Device requirements and validation
-
-- Android API 31+.
-- `arm64-v8a`.
-- Runtime archive must match the Amphora recipe's SHA-256 and byte count.
-- Android 14 meets the SDK floor. Mali G57 runtime performance is not certified by this packaging test; a real device run is still required.
+- Android API 31+ and arm64-v8a are required; the app compiles against Android API 37.
+- The SDK is built from a pinned Amphora source revision in a dedicated CI job using its pinned Rust and Android NDK toolchain. The resulting AAR publications are consumed locally by the DirectGames build and unit tests.
+- CI validates packaging and code integration. It does not certify rendering or performance on Helio G100 / Mali-G57; an actual device launch and sustained-play test is still required.

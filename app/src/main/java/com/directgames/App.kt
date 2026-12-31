@@ -17,7 +17,8 @@ class App : Application() {
         com.directgames.core.Phone.look(this)
         com.directgames.core.Fixes.read = { assets.open("fixes.txt").use { it.reader().readText() } }
         // Where a Mac game runs there are no pages.
-        if (":mac" in getProcessName() || ":retro" in getProcessName()) return
+        val process = getProcessName()
+        if (":mac" in process || ":retro" in process || ":wine" in process) return
         // They keep what the pages show. Made by another thread while a page is being drawn, they
         // would not exist yet for that page, and it would crash.
         listOf(Shelf, Downloads, Updates, Sway, com.directgames.ports.Ports)
