@@ -1126,7 +1126,7 @@
 "The copy is not the same": "Salinannya tidak sama",
 "Name and art": "Nama dan gambar",
 "Tools": "Alat",
-"The first start takes a few minutes": "Peluncuran pertama memerlukan beberapa menit"
+"The first start takes a few minutes": "Peluncuran pertama memerlukan beberapa menit",
 "Amphora Engine": "Mesin Amphora",
 "Integrated Windows ARM64 runtime from Amphora. The app downloads a compressed .tar.xz archive, verifies its SHA-256, and extracts it into DirectGames private storage.": "Runtime Windows ARM64 terpadu dari Amphora. Aplikasi mengunduh arsip .tar.xz terkompresi, memverifikasi SHA-256, lalu mengekstraknya ke penyimpanan privat DirectGames.",
 "Runtime installed": "Runtime terpasang",
