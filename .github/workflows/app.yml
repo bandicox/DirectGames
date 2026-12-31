@@ -38,7 +38,9 @@ jobs:
           path: amphora
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
       - name: Install Amphora Android toolchain
         run: |
           yes | sdkmanager --licenses >/dev/null
