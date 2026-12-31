@@ -6,11 +6,11 @@ plugins {
 
 android {
     namespace = "com.directgames"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.directgames"
-        minSdk = 30
+        minSdk = 31
         // Android lets an app run programs from its own folder only up to this level.
         targetSdk = 28
         versionCode = 45
@@ -76,6 +76,8 @@ dependencies {
     // the GPU readers: the real ones are in com.winlator.star.widget.
     implementation(files("libs/fusionhud-1.2-release.aar"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // Amphora SDK AARs are published from the pinned upstream source in CI.
+    implementation("build.amphora:amphora-sdk:0.3.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.github.luben:zstd-jni:1.5.7-6")
     testImplementation("org.json:json:20250517")

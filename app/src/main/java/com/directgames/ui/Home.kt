@@ -50,8 +50,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val pages = listOf("Games", "Stores", "Recomps", "Retro", "Saves", "Settings")
-internal const val PAGES = 6
+private val pages = listOf("Games", "Stores", "Recomps", "Retro", "Saves", "Settings", "Amphora Engine")
+internal const val PAGES = 7
 internal const val RECOMPS = 2
 internal const val RETRO = 3
 
@@ -223,6 +223,7 @@ fun Home(activity: MainActivity) {
                         RETRO -> RetroPage(activity, retro, retros, { retros = "" }, { searching = true }) { files(it) }
                         4 -> SavesPage(activity, games.filter { it.app == null }, { files(it) }) { reload() }
                         5 -> SettingsPage(activity) { files(it) }
+                        6 -> AmphoraRuntimePage(activity, mine.filter { game -> game.exe.isNotEmpty() && game.app == null && !game.mac && game.origin == null && java.io.File(game.exe).extension.equals("exe", ignoreCase = true) })
                     }
                 }
                 if (!wide) TabRow(pages, page, Modifier.padding(12.dp)) { page = it }
