@@ -50,7 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val pages = listOf("Games", "Stores", "Recomps", "Retro", "Saves", "Settings", "Amphora")
+private val pages = listOf("Games", "Stores", "Recomps", "Retro", "Saves", "Settings", "Amphora Engine")
 internal const val PAGES = 7
 internal const val RECOMPS = 2
 internal const val RETRO = 3
